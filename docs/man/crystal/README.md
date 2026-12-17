@@ -261,6 +261,29 @@ the following arguments can be used:
 crystal docs --output public --canonical-base-url http://example.com/ src/my_app.cr
 ```
 
+#### Linking documentation versions
+
+If you publish API documentation for several releases, the generated pages can show a version selector.
+Publish a shared JSON file, for example at `/api/versions.json`:
+
+```json
+{
+  "versions": [
+    {"name": "1.1.0", "url": "/api/1.1.0/"},
+    {"name": "1.0.0", "url": "/api/1.0.0/"}
+  ]
+}
+```
+
+Use each release's project version as its `name`, and point its `url` at the published documentation for that release.
+Pass the same `--json-config-url` to each build. A path starting with `/` works from nested type pages as well as the index:
+
+```bash
+crystal docs --project-version=1.1.0 --json-config-url=/api/versions.json --output=public/api/1.1.0 src/my_app.cr
+```
+
+When publishing another release, deploy its generated pages and update the shared JSON file.
+
 ### `crystal env`
 
 The `crystal env` command prints environment variables used by Crystal.
