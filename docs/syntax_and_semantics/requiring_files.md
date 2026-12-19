@@ -84,15 +84,20 @@ If you run the compiler from somewhere else, say the `src` folder, `lib` will no
 
 ## require "./filename"
 
-This looks up "filename" relative to the file containing the require expression.
+The `./` prefix tells the compiler to look relative to the file containing the `require` expression.
+For example, suppose `main.cr` and `colours.cr` are in the same directory:
 
-The lookup goes like this:
+```crystal title="main.cr"
+require "./colours"
+```
 
-- If a file named "filename.cr" is found relative to the current file, it is required.
-- If a directory named "filename" is found and it contains a file named "filename.cr" directly underneath it, it is required.
-- Otherwise a compile-time error is issued.
+This loads `colours.cr` next to `main.cr`, regardless of the directory from which you run the compiler.
+In contrast, `require "colours"` searches the require path, which doesn't include the current directory by default.
 
-This relative is mostly used inside a project to refer to other files inside it. It is also used to refer to code from [specs](../guides/testing.md):
+If `colours.cr` doesn't exist, `require "./colours"` looks for `colours/colours.cr` relative to `main.cr`.
+If neither file exists, the compiler reports an error without searching the require path.
+
+Relative paths are also useful for referring to code from [specs](../guides/testing.md):
 
 ```crystal title="spec/spec_helper.cr"
 require "../src/project"
