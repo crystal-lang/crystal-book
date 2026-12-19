@@ -48,7 +48,7 @@ A backslash followed by a `u` denotes a unicode codepoint. It can either be foll
 ```crystal
 "\u0041"    # => "A"
 "\u{41}"    # => "A"
-"\u{1F52E}" # => "&#x1F52E;"
+"\u{1F52E}" # => "🔮"
 ```
 
 One curly brace can contain multiple unicode characters each separated by a whitespace.
