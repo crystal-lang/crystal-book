@@ -381,18 +381,7 @@ Crystal added some new keywords, these can still be used as method names, but ne
 
 #### Available keywords
 
-```text
-abstract   do       if                nil?            return      uninitialized
-alias      else     in                of              select      union
-as         elsif    include           out             self        unless
-as?        end      instance_sizeof   pointerof       sizeof      until
-asm        ensure   is_a?             previous_def    struct      verbatim
-begin      enum     lib               private         super       when
-break      extend   macro             protected       then        while
-case       false    module            require         true        with
-class      for      next              rescue          type        yield
-def        fun      nil               responds_to?    typeof
-```
+See the [keyword reference](../syntax_and_semantics/keywords.md) for the list and how keywords depend on context.
 
 ### Private methods
 
