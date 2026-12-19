@@ -55,7 +55,9 @@ Each scheduler has a queue of:
 
 ### Communicating data
 
-Accessing and modifying global data (constants, class variables) and shared data (closured variables) is unsafe. That's why the recommended mechanism to communicate data is using channels and sending messages between them. Internally, a channel implements all the locking mechanisms to avoid data races, but from the outside you use them as communication primitives, so you (the user) don't have to use locks.
+The recommended way to communicate between fibers is to send messages through channels.
+A channel synchronizes sends and receives, but sending a reference to an object doesn't copy it.
+If several fibers need to modify the same object, you can [protect it with a mutex](#protecting-shared-state-with-a-mutex).
 
 ## Sample code
 
@@ -455,3 +457,32 @@ End of send fiber
 ```
 
 With the addition of a `Fiber.yield` call at the end of the snippet we see the "End of send fiber" message in the output which would have otherwise been missed due to the main fiber executing to completion.
+
+### Protecting shared state with a mutex
+
+A [`Sync::Mutex`](https://crystal-lang.org/api/Sync/Mutex.html) lets only one fiber at a time hold the lock.
+In this example, both fibers use the same mutex to append to a shared array.
+
+```crystal
+require "sync/mutex"
+
+values = [] of Int32
+mutex = Sync::Mutex.new
+done = Channel(Nil).new
+
+2.times do |i|
+  spawn do
+    mutex.synchronize do
+      values << i
+    end
+    done.send(nil)
+  end
+end
+
+2.times { done.receive }
+p values.sort # => [0, 1]
+```
+
+`synchronize` releases the lock when the block ends, even if it raises an exception.
+Each fiber sends its completion signal after releasing the lock so it can wait for a receiver without blocking the other fiber's access to the array.
+The main fiber can safely read the array without locking once it has received both signals.
