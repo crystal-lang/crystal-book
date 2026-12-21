@@ -222,7 +222,7 @@ Int32::MIN &- 1 # => 2147483647
 
 ### Relational operators
 
-<a id="equality-and-comparison" />
+<a id="equality-and-comparison"></a>
 
 Relational operators test a relation between two values.
 They include _equality_, _inequalities_, and _subsumption_.
@@ -298,7 +298,7 @@ There is no inverse operator.
 
 #### Chaining relational operators
 
-<a id="chaining-equality-and-comparison" />
+<a id="chaining-equality-and-comparison"></a>
 
 Relational operators `==`, `!=`, `===`, `<`, `>`, `<=`, and `>=`
 can be chained together and are interpreted as a compound expression.
