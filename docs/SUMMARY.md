@@ -119,6 +119,7 @@
     - [Unsafe code](syntax_and_semantics/unsafe.md)
 - [Guides](guides/README.md)
     - [Performance](guides/performance.md)
+    - [Debugging](guides/debugging.md)
     - [Concurrency](guides/concurrency.md)
     - [Parallelism](guides/parallelism.md)
     - [Testing](guides/testing.md)
