@@ -460,29 +460,33 @@ With the addition of a `Fiber.yield` call at the end of the snippet we see the "
 
 ### Protecting shared state with a mutex
 
-A [`Sync::Mutex`](https://crystal-lang.org/api/Sync/Mutex.html) lets only one fiber at a time hold the lock.
-In this example, both fibers use the same mutex to append to a shared array.
+When several fibers produce values, they can send them through a channel to one fiber that collects them.
+Only that fiber needs access to the collection.
+
+Sometimes several fibers need to read and update the same state.
+For example, two fibers trying to reserve the last ticket could both see it as available.
+A [`Sync::Mutex`](https://crystal-lang.org/api/Sync/Mutex.html) lets only one fiber at a time check availability and reserve a ticket.
 
 ```crystal
 require "sync/mutex"
 
-values = [] of Int32
-mutex = Sync::Mutex.new
-done = Channel(Nil).new
+class TicketOffice
+  @mutex = Sync::Mutex.new
 
-2.times do |i|
-  spawn do
-    mutex.synchronize do
-      values << i
+  def initialize(@available : Int32)
+  end
+
+  def reserve : Bool
+    @mutex.synchronize do
+      return false if @available <= 0
+
+      @available -= 1
+      true
     end
-    done.send(nil)
   end
 end
-
-2.times { done.receive }
-p values.sort # => [0, 1]
 ```
 
-`synchronize` releases the lock when the block ends, even if it raises an exception.
-Each fiber sends its completion signal after releasing the lock so it can wait for a receiver without blocking the other fiber's access to the array.
-The main fiber can safely read the array without locking once it has received both signals.
+Fibers sharing a `TicketOffice` instance use the same mutex.
+Locking only the decrement would leave the availability check unprotected.
+`synchronize` releases the lock when the block exits, even on an early return or an exception.
