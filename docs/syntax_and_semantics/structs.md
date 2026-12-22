@@ -11,7 +11,7 @@ struct Point
 end
 ```
 
-Structs inherit from [Value](https://crystal-lang.org/api/Value.html) so they are allocated on the stack and passed by value: when passed to methods, returned from methods or assigned to variables, a copy of the value is actually passed (while classes inherit from [Reference](https://crystal-lang.org/api/Reference.html), are allocated on the heap and passed by reference).
+Structs inherit from [Value](https://crystal-lang.org/api/Value.html) and have value semantics: passing a struct as an argument or assigning it to a variable copies its value. Classes inherit from [Reference](https://crystal-lang.org/api/Reference.html); passing or assigning an instance copies its reference instead.
 
 Therefore structs are mostly useful for immutable data types and/or stateless wrappers of other types, usually for performance reasons to avoid lots of small memory allocations when passing small copies might be more efficient (for more details, see the [performance guide](https://crystal-lang.org/docs/guides/performance.html#use-structs-when-possible)).
 
@@ -19,7 +19,7 @@ Mutable structs are still allowed, but you should be careful when writing code i
 
 ## Passing by value
 
-A struct is _always_ passed by value, even when you return `self` from the method of that struct:
+A method that modifies a struct and then returns `self` returns a copy of the modified value:
 
 ```crystal
 struct Counter
@@ -38,6 +38,30 @@ puts counter      # => Counter(@count=1)
 ```
 
 Notice that the chained calls of `plus` return the expected result, but only the first call to it modifies the variable `counter`, as the second call operates on the _copy_ of the struct passed to it from the first call, and this copy is discarded after the expression is executed.
+
+There is an exception for a method whose body consists only of an instance variable: it can return the stored struct by reference. Calling a mutating method directly on that result changes the stored value. In contrast, a method that calls the reader instead returns a copy in this example:
+
+```crystal
+struct Reading
+  property value = 0
+end
+
+class Sensor
+  getter reading = Reading.new
+
+  def reading_copy
+    reading
+  end
+end
+
+sensor = Sensor.new
+sensor.reading.value = 1
+puts sensor.reading.value # => 1
+sensor.reading_copy.value = 2
+puts sensor.reading.value # => 1
+```
+
+The `getter` macro defines a reader whose body consists only of `@reading`.
 
 You should also be careful when working on mutable types inside of the struct:
 
