@@ -84,7 +84,7 @@ If you run the compiler from somewhere else, say the `src` folder, `lib` will no
 
 ## require "./filename"
 
-The compiler resolves relative paths such as `./filename` and `../filename` from the directory of the file containing the `require` expression.
+The compiler resolves relative paths such as `./filename` and `../filename` from the directory of the file containing the `require` expression, not from the working directory.
 
 The lookup goes like this:
 
@@ -92,10 +92,7 @@ The lookup goes like this:
 - If a directory named "filename" is found and it contains a file named "filename.cr" directly underneath it, it is required.
 - Otherwise a compile-time error is issued.
 
-For example, if `main.cr` and `colours.cr` are in the same directory, use `require "./colours"` in `main.cr` to load `colours.cr` regardless of where you run the compiler.
-In contrast, `require "colours"` searches the require path.
-
-Relative paths are also used to refer to code from [specs](../guides/testing.md):
+Relative paths are usually used to refer to other files in the same project, including from [specs](../guides/testing.md):
 
 ```crystal title="spec/spec_helper.cr"
 require "../src/project"
