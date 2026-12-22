@@ -12,27 +12,41 @@ puts union # => 1
 
 ## Keyword list
 
-These are the words the lexer recognizes as possible keywords, not a list of
-names that are reserved in every context.
+These words have a special meaning in at least some syntactic context. Being
+listed does not mean that a word is reserved everywhere.
 
 ```text
-abstract     else               instance_sizeof   protected      typeof
-alias        elsif              is_a?             require        uninitialized
-alignof      end                lib               rescue         union
-annotation   ensure             macro             responds_to?   unless
-as           enum               module            return         until
-as?          extend             next              select         verbatim
-asm          false              nil               self           when
-begin        for                nil?              sizeof         while
-break        fun                of                struct         with
-case         if                 offsetof          super          yield
-class        in                 out               then
-def          include            pointerof         true
-do           instance_alignof   private           type
+abstract       elsif          include        require        union
+alias          end            lib            rescue         unless
+annotation     ensure         macro          return         until
+asm            enum           module         select         verbatim
+begin          extend         next           self           when
+break          false          nil            struct         while
+case           for            of             super          with
+class          forall         out            then           yield
+def            fun            previous_def   true
+do             if             private        type
+else           in             protected      uninitialized
 ```
 
-Some other words have special meanings in specific constructions even though
-the lexer does not classify them as keywords:
+[`forall`](type_restrictions.md#free-variables) introduces free type variables
+in a method definition, and
+[`previous_def`](methods_and_instance_variables.md#redefining-methods-and-previous_def)
+calls the previous definition of a method.
 
-- [`forall`](type_restrictions.md#free-variables) introduces free type variables in a method definition.
-- [`previous_def`](methods_and_instance_variables.md#redefining-methods-and-previous_def) calls the previous definition of a method.
+## Built-ins written like method calls
+
+The compiler also treats the following words specially. They are listed
+separately because they are written like method calls.
+
+The pseudo-methods [`as`](as.md), [`as?`](as_question.md),
+[`is_a?`](is_a.md), [`nil?`](nil_question.md) and
+[`responds_to?`](responds_to.md) are usually called on a value, and you cannot
+define methods with these names.
+
+The built-in expressions [`alignof`](alignof.md),
+[`instance_alignof`](instance_alignof.md),
+[`instance_sizeof`](instance_sizeof.md), [`offsetof`](offsetof.md),
+[`pointerof`](pointerof.md), [`sizeof`](sizeof.md) and [`typeof`](typeof.md)
+take their arguments in parentheses, like a method call, but the parser handles
+each of them with its own rule.
