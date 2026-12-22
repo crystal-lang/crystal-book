@@ -25,6 +25,18 @@ My::Nested::Type
 Array(String)
 ```
 
+## Splat
+
+A single splat (`*`) expands a tuple type into separate type arguments. For example, `Hash(*EntryTypes)` below is the same type as `Hash(String, Int32)`.
+
+```crystal
+alias EntryTypes = {String, Int32}
+
+counts = Hash(*EntryTypes).new
+counts["apples"] = 2
+counts["apples"] # => 2
+```
+
 ## Union
 
 ```crystal
