@@ -200,7 +200,7 @@ Fiber.yield
 
 ### Spawning a fiber and waiting for it to complete
 
-We can use a channel for this:
+A channel can signal that a spawned fiber has reached a particular point:
 
 ```crystal
 channel = Channel(Nil).new
@@ -216,7 +216,7 @@ channel.receive
 puts "After receive"
 ```
 
-This prints:
+One possible output is:
 
 ```text
 Before receive
@@ -225,11 +225,12 @@ After send
 After receive
 ```
 
-First, the program spawns a fiber but doesn't execute it yet. When we invoke `channel.receive`, the main fiber blocks and execution continues with the spawned fiber. Then `channel.send(nil)` is invoked. Note that this `send` does not occupy space in the channel because there is a `receive` invoked prior to the first `send`, `send` is not blocked. Fibers only switch out when blocked or executing to completion. So the spawned fiber will continue after `send`, and execution will switch back to main fiber once `puts "After send"` is executed.
+The channel is unbuffered: the send and receive must meet before either operation can finish.
+If the main fiber reaches `receive` first, it waits for the spawned fiber to send. The channel does not determine which fiber runs next after the handoff, so do not rely on the order of the two `After` lines.
 
-The main fiber then resumes at `channel.receive`, which was waiting for a value. Then the main fiber continues executing and finishes.
+To signal that work is complete, send `nil` after that work. In the example above, receiving `nil` does not guarantee that the spawned fiber has printed `After send`. A `WaitGroup` is another option when only completion matters.
 
-In the above example we used `nil` just to communicate that the fiber ended, a scenario where `WaitGroup` would have been a more efficient choice. A better use of channels is to send values between fibers:
+Channels can also send values between fibers:
 
 ```crystal
 channel = Channel(Int32).new
@@ -250,7 +251,7 @@ value = channel.receive
 puts value # => 2
 ```
 
-Output:
+One possible output is:
 
 ```text
 Before first receive
@@ -259,10 +260,9 @@ Before second send
 1
 Before second receive
 2
-
 ```
 
-Note that when the program executes a `receive`, the current fiber blocks and execution continues with the other fiber. When `channel.send(1)` is executed, execution continues because `send` is non-blocking if the channel is not yet full. However, `channel.send(2)` does cause the fiber to block because the channel (which has a size of 1 by default) is full, so execution continues with the fiber that was waiting on that channel.
+Here `Channel(Int32).new` is also unbuffered. Each `send` waits for a matching `receive` if there isn't one already waiting. The main fiber receives `1` then `2` because the spawned fiber sends them in that order, not because the channel stores a value between receives.
 
 Here we are sending literal values, but the spawned fiber might compute this value by, for example, reading a file, or getting it from a socket. When this fiber will have to wait for I/O, other fibers will be able to continue executing code until I/O is ready, and finally when the value is ready and sent through the channel, the main fiber will receive it. For example:
 
