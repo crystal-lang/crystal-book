@@ -54,11 +54,8 @@ as well as some implicit conversions.
 - Any proc type matches the same proc type with `Nil` output type.
 - Any pointer type matches a void pointer type.
 - Number literals autocast to any primitive number type.
-- When a parameter expects a primitive integer or floating-point type, an
-  argument can convert to that type using the corresponding unchecked conversion
-  method. For example, a `BigInt` can be passed to an `Int32` parameter because
-  its `#to_i32!` method returns an `Int32`. This conversion is tried before
-  `#to_unsafe`.
+- Number types automatically converts to any other primitive number
+  type if a respective `#to_#{kind}!` method exists (such as `Float64#to_i64!`).
   In contrast to [number autocasting](../autocasting.md), these implicit
   conversions are unsafe and can lose significant information.
 - Any type that implements [`#to_unsafe`](./to_unsafe.md) automatically converts
