@@ -4,6 +4,7 @@
 - Specification
     - [About this guide](syntax_and_semantics/README.md)
     - [The Program](syntax_and_semantics/the_program.md)
+    - [Keywords](syntax_and_semantics/keywords.md)
     - [Comments](syntax_and_semantics/comments.md)
     - [Documenting code](syntax_and_semantics/documenting_code.md)
     - [Literals](syntax_and_semantics/literals/README.md)
