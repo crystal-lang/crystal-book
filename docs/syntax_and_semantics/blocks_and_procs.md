@@ -278,10 +278,10 @@ The result of the last expression is `2` because the last expression of the `tra
 
 ## Type restrictions
 
-The type of the block in a method that uses `yield` can be restricted using the `&block` syntax. For example:
+A method that invokes its block with `yield` can restrict the block's parameter and return types without naming the block. Put the type restriction after `&`:
 
 ```crystal
-def transform_int(start : Int32, &block : Int32 -> Int32)
+def transform_int(start : Int32, & : Int32 -> Int32)
   result = yield start
   result * 2
 end
