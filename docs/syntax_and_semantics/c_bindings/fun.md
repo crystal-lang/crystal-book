@@ -54,7 +54,7 @@ as well as some implicit conversions.
 - Any proc type matches the same proc type with `Nil` output type.
 - Any pointer type matches a void pointer type.
 - Number literals autocast to any primitive number type.
-- Primitive number types automatically converts to any other primitive number
+- Number types automatically converts to any other primitive number
   type if a respective `#to_#{kind}!` method exists (such as `Float64#to_i64!`).
   In contrast to [number autocasting](../autocasting.md), these implicit
   conversions are unsafe and can lose significant information.
